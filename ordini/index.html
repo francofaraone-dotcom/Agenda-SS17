@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Menu settimanale operai</title>
+  <meta name="description" content="Scelta del pranzo della settimana per gli operai: due primi, due secondi o un piatto sostitutivo per ogni giorno.">
+  <meta name="robots" content="noindex">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="ordini.css">
+</head>
+<body>
+<header class="top band">
+  <svg viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M10 90 Q50 50 92 10"/><g fill="currentColor" stroke="none"><ellipse cx="30" cy="66" rx="12" ry="5" transform="rotate(-60 30 66)"/><ellipse cx="44" cy="68" rx="12" ry="5" transform="rotate(20 44 68)"/><ellipse cx="50" cy="44" rx="12" ry="5" transform="rotate(-60 50 44)"/><ellipse cx="64" cy="46" rx="12" ry="5" transform="rotate(20 64 46)"/><ellipse cx="70" cy="24" rx="12" ry="5" transform="rotate(-60 70 24)"/><circle cx="58" cy="58" r="6"/></g></g></svg>
+  <div class="wrap">
+    <h1 id="ttl">Il menu della settimana</h1>
+    <p id="sub">Caricamento…</p>
+    <nav class="tabs hide" id="tabs"><a href="#" id="tW">Scelta piatti</a><a href="#admin" id="tA">Backoffice</a><a href="../#oggi">Agenda</a></nav>
+  </div>
+</header>
+
+<main id="worker" class="band narrow"></main>
+<div id="wbar" class="bar hide"><span class="msg" id="wmsg"></span><button class="btn pri" id="save">Salva le scelte</button></div>
+
+<main id="admin" class="band wrap hide"></main>
+
+<script src="../config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="ordini.js"></script>
+</body>
+</html>

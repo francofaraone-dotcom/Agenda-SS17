@@ -120,6 +120,22 @@ Consiglio: quando tutto lo staff ha creato l'account, in Supabase **Authenticati
 - Se un collega modifica qualcosa mentre stai compilando un modulo, la vista si aggiorna appena chiudi il modulo.
 - Lasciando `config.js` vuoto l'app torna in modalità locale (dati solo nel browser).
 
+## Menu settimanale operai (`/ordini`)
+
+Pagina per far scegliere il pranzo della settimana agli operai: per ogni giorno due primi, due secondi o un piatto sostitutivo fisso, con **nome e ditta di appartenenza**. Usa lo **stesso database e lo stesso login** dell'agenda.
+
+- **Indirizzo per gli operai**: `…/ordini/` (es. `https://<utente>.github.io/Agenda-SS17/ordini/`). Si apre dal telefono **senza account**: si scrive nome e ditta, si sceglie giorno per giorno sfogliando le schede e si salva. Il telefono ricorda la scelta, che si può modificare finché le scelte sono aperte.
+- **Backoffice**: `…/ordini/#admin`, oppure **🥗 Menu operai** nel menu dell'agenda. Serve l'accesso dello staff (se sei già entrato nell'agenda sei già dentro).
+  - la domenica crei la settimana, scrivi le proposte per ogni giorno (schede orizzontali) e i piatti sostitutivi, poi la metti **Aperta**;
+  - il riepilogo si aggiorna in tempo reale: porzioni per piatto e per giorno, chi ha scelto cosa, note (allergie), chi manca rispetto alle settimane passate, filtro per ditta;
+  - **Stampa riepilogo (PDF A4)** e **Copia riepilogo** (testo per WhatsApp); a fine raccolta metti la settimana **Chiusa**.
+
+### Attivazione (una volta)
+
+In Supabase → **SQL Editor** esegui [`supabase/ordini.sql`](supabase/ordini.sql) (dopo `schema.sql`). Crea le tabelle `menu_settimane` e `menu_ordini`.
+
+Sicurezza: chi non è nello staff vede solo le settimane aperte o chiuse e può solo inviare o modificare **la propria** scelta (il telefono conserva un codice segreto); non può leggere le scelte degli altri. Un nome già usato nella settimana non può essere sovrascritto da un altro telefono: se un operaio cambia telefono, cancella la sua vecchia scelta dal backoffice (×) e la rifà.
+
 ## File
 
 | File | Contenuto |
@@ -128,7 +144,9 @@ Consiglio: quando tutto lo staff ha creato l'account, in Supabase **Authenticati
 | `app.js` | Logica dell'agenda |
 | `gcal.js` | Importazione e sincronizzazione da Google Calendar |
 | `cloud.js` | Login, database condiviso, tempo reale, gestione staff |
+| `ordini/` | Menu settimanale operai: pagina per gli operai e backoffice (`#admin`) |
 | `config.js` | Collegamento al database (vuoto = modalità locale) |
 | `supabase/schema.sql` | Tabelle e regole di sicurezza da eseguire su Supabase |
+| `supabase/ordini.sql` | Tabelle e regole del menu operai (facoltativo) |
 | `supabase/google-sync.sql` | Sincronizzazione automatica con Google Calendar (facoltativa) |
 | `.github/workflows/pages.yml` | Pubblicazione automatica su GitHub Pages |

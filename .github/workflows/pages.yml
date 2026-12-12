@@ -25,6 +25,8 @@ jobs:
         run: |
           mkdir _site
           cp index.html styles.css app.js gcal.js cloud.js config.js _site/
+          mkdir _site/ordini
+          cp ordini/index.html ordini/ordini.js ordini/ordini.css _site/ordini/
           touch _site/.nojekyll
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
