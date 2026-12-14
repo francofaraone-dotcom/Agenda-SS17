@@ -124,6 +124,7 @@ function stripDemo(d) {
   return { ...d, prenotazioni: vere };
 }
 function save() {
+  invalidateIndex();
   if (CLOUD) return cloudSave();
   try { localStorage.setItem(DB_KEY, JSON.stringify(S)); } catch (e) { toast('⚠️ Impossibile salvare nel browser'); }
 }
@@ -297,8 +298,22 @@ function isTurnoClosed(date, turno) {
   return c.closed && (!c.turni.length || c.turni.includes(turno));
 }
 
+// indice delle prenotazioni per data: evita di scorrere tutto l'elenco a ogni cella del calendario.
+// Si ricostruisce a ogni ridisegno della pagina e a ogni salvataggio.
+let _byDate = null;
+function invalidateIndex() { _byDate = null; }
+function byDate(date) {
+  if (!_byDate) {
+    _byDate = new Map();
+    for (const p of S.prenotazioni) {
+      const l = _byDate.get(p.data);
+      if (l) l.push(p); else _byDate.set(p.data, [p]);
+    }
+  }
+  return _byDate.get(date) || [];
+}
 function bookingsOn(date, turno, excludeId) {
-  return S.prenotazioni.filter(p => p.data === date && (!turno || p.turno === turno) && isActive(p) && p.id !== excludeId);
+  return byDate(date).filter(p => (!turno || p.turno === turno) && isActive(p) && p.id !== excludeId);
 }
 
 // occupazione per sala per turno, considerando le sale riservate in esclusiva
@@ -395,6 +410,7 @@ function route() {
   $$('#nav a').forEach(a => a.classList.toggle('active', a.dataset.view === (name === 'giorno' ? 'calendario' : name)));
   $('#brandName').textContent = S.settings.nome;
   document.title = 'Agenda — ' + S.settings.nome;
+  invalidateIndex();
   $('#view').innerHTML = '';
   v.render($('#view'), arg);
 }
@@ -442,7 +458,7 @@ function occBar(label, used, cap, extra = '') {
 /* ---------- OGGI ---------- */
 function renderOggi(el) {
   const t = todayISO();
-  const today = S.prenotazioni.filter(p => p.data === t && p.stato !== 'annullata').sort((a, b) => a.ora.localeCompare(b.ora));
+  const today = byDate(t).filter(p => p.stato !== 'annullata').sort((a, b) => a.ora.localeCompare(b.ora));
   const nextEvents = S.prenotazioni.filter(p => p.tipo === 'evento' && p.data >= t && isActive(p)).sort((a, b) => (a.data + a.ora).localeCompare(b.data + b.ora)).slice(0, 6);
   const daConfermare = S.prenotazioni.filter(p => p.data >= t && ['richiesta', 'opzionata'].includes(p.stato));
   const cop = today.filter(isActive).reduce((a, p) => a + coperti(p), 0);
@@ -522,7 +538,7 @@ function renderCalendario(el) {
       ${GIORNI_BREVI.map(g => `<div class="dow">${g}</div>`).join('')}
       ${days.map(d => {
         const ci = closureInfo(d);
-        const evs = S.prenotazioni.filter(p => p.data === d && p.tipo === 'evento' && isActive(p));
+        const evs = byDate(d).filter(p => p.tipo === 'evento' && isActive(p));
         const fullClosed = ci.closed && !ci.turni.length;
         return `<div class="day ${d.slice(0, 7) !== UI.calMonth ? 'other' : ''} ${d === t ? 'today' : ''} ${fullClosed ? 'closed' : ''}" data-day="${d}">
           <div class="num"><span>${parseISO(d).getDate()}</span>${fullClosed ? '<span class="small muted closed-lbl">chiuso</span>' : ''}${evs.length ? '<span class="evdot">🎉</span>' : ''}</div>
@@ -559,7 +575,7 @@ function renderGiorno(el, date) {
     ${ci.closed ? `<div class="alert warn">🔒 ${esc(ci.motivo)}${ci.turni.length ? ' — turni: ' + ci.turni.map(turnoLabel).join(', ') : ''}</div>` : ''}
     <div class="grid cols-2">
       ${S.settings.turni.map(tu => {
-        const list = S.prenotazioni.filter(p => p.data === date && p.turno === tu.id).sort((a, b) => a.ora.localeCompare(b.ora));
+        const list = byDate(date).filter(p => p.turno === tu.id).sort((a, b) => a.ora.localeCompare(b.ora));
         const occ = occupancy(date, tu.id);
         return `<div class="card">
           <div class="card-head"><h3>${esc(tu.label)} <span class="small muted">${esc(tu.start)}–${esc(tu.end)}</span></h3>

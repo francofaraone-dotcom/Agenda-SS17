@@ -211,8 +211,17 @@ function applyRemote(payload) {
   }
   remoteRefresh();
 }
+// più modifiche in arrivo insieme (es. sincronizzazione Google Calendar) = un solo ridisegno
+let refreshTimer = null;
 function remoteRefresh() {
+  invalidateIndex();
   if (!$('#modal').hidden) { remotePending = true; return; } // non disturbare chi sta compilando
+  clearTimeout(refreshTimer);
+  refreshTimer = setTimeout(doRemoteRefresh, 150);
+}
+function doRemoteRefresh() {
+  refreshTimer = null;
+  if (!$('#modal').hidden) { remotePending = true; return; }
   const q = document.activeElement?.id === 'fQ';
   route();
   if (q) { const i = $('#fQ'); i?.focus(); i?.setSelectionRange(i.value.length, i.value.length); }
