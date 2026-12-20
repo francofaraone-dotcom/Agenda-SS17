@@ -132,3 +132,18 @@ Consiglio: quando tutto lo staff ha creato l'account, in Supabase **Authenticati
 | `supabase/schema.sql` | Tabelle e regole di sicurezza da eseguire su Supabase |
 | `supabase/google-sync.sql` | Sincronizzazione automatica con Google Calendar (facoltativa) |
 | `.github/workflows/pages.yml` | Pubblicazione automatica su GitHub Pages |
+
+## Ricettario WordPress (food cost, allergeni, valori nutrizionali)
+
+Nella cartella [`wordpress/ricettario-ss17`](wordpress/ricettario-ss17) c'è un plugin WordPress (PHP + MySQL) per la cucina:
+
+- **ingredienti** con prezzo d'acquisto, resa/scarto, fornitore, 14 allergeni, tracce e valori nutrizionali per 100 g (47 ingredienti di base già inseriti, prezzi da completare);
+- **ricette e semilavorati** annidati (es. ragù e pasta fresca dentro le tagliatelle) con procedimento, conservazione e shelf life;
+- calcolo automatico di **food cost** (costo ricetta e porzione, % sul prezzo netto IVA, margine, prezzo consigliato), **allergeni**, **vegetariano/vegano**, **tabella nutrizionale** per 100 g e per porzione e **lista ingredienti** in ordine di peso con gli allergeni in MAIUSCOLO;
+- stampe: **scheda tecnica**, **etichette** con scadenza, **ordine di produzione** riproporzionato, **menu tecnico / libro allergeni**, **lista della spesa** per N coperti; export CSV e backup JSON;
+- **portale clienti** con shortcode (`[ricettario_menu id="1"]`, `[ricettario_piatti]`, `[ricettario_allergeni]`) e filtro per allergie;
+- **API REST** `/wp-json/ricettario/v1/…`.
+
+Installazione: comprimi la cartella `ricettario-ss17` in uno zip (o usa quello già pronto) e caricalo da *Plugin → Aggiungi nuovo → Carica plugin*.
+
+Collegamento con l'Agenda: in WordPress copia la chiave da *Ricettario → Impostazioni*; nell'Agenda vai in *Impostazioni → Ricettario WordPress*, inserisci indirizzo del sito e chiave, poi premi **Importa piatti e menu** (o **🔄 Dal Ricettario** nella sezione Menu). I piatti arrivano con allergeni calcolati, tag vegetariano/vegano, costo e food cost; a ogni importazione vengono aggiornati senza duplicarli.

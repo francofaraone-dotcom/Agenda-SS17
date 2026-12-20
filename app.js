@@ -148,6 +148,7 @@ function emptyState() {
       soglieOcc: { mid: 0.7, full: 0.95 },
       ivaInclusa: true,
       caparraPerc: 30,
+      wpUrl: '', wpKey: '', // Ricettario WordPress (plugin ricettario-ss17)
     },
     sale: [], piatti: [], menu: [], servizi: [], chiusure: [], prenotazioni: [],
   };
@@ -822,22 +823,23 @@ function renderMenu(el) {
       </div>
       <div>
         <div class="card">
-          <div class="card-head"><h3>🍝 Piatti</h3><button class="btn sm primary" id="addPiatto">+ Piatto</button></div>
+          <div class="card-head"><h3>🍝 Piatti</h3><div style="display:flex;gap:6px">${S.settings.wpUrl ? '<button class="btn sm" id="wpImp" title="Aggiorna piatti e menu dal Ricettario WordPress">🔄 Dal Ricettario</button>' : ''}<button class="btn sm primary" id="addPiatto">+ Piatto</button></div></div>
           ${PORTATE.map(([k, lab]) => {
             const ds = S.piatti.filter(d => d.portata === k);
             return ds.length ? `<div class="course-title">${lab}</div>${ds.map(d => `<div class="dish">
               <div><div class="name">${esc(d.nome)}</div><div class="tags" style="margin-top:3px">${allergenBadges(d)}</div></div>
-              <div class="right nowrap">${eur(d.prezzo)}<br><button class="btn sm ghost" data-edpiatto="${d.id}">Modifica</button></div></div>`).join('')}` : '';
+              <div class="right nowrap">${eur(d.prezzo)}${d.foodCost != null ? `<div class="small muted" title="Costo porzione dal Ricettario">costo ${eur(d.costo)} · FC ${d.foodCost}%</div>` : ''}<button class="btn sm ghost" data-edpiatto="${d.id}">Modifica</button></div></div>`).join('')}` : '';
           }).join('') || '<div class="empty">Nessun piatto</div>'}
         </div>
       </div>
     </div>`;
   $('#addMenu').onclick = () => editMenu();
   $('#addPiatto').onclick = () => editPiatto();
+  $('#wpImp')?.addEventListener('click', importRicettario);
   $$('[data-edmenu]', el).forEach(b => b.onclick = () => editMenu(byId(S.menu, b.dataset.edmenu)));
   $$('[data-dupmenu]', el).forEach(b => b.onclick = () => {
     const m = byId(S.menu, b.dataset.dupmenu);
-    S.menu.push({ ...m, id: uid(), nome: m.nome + ' (copia)', piatti: [...m.piatti] }); rerender();
+    S.menu.push({ ...m, id: uid(), wpId: undefined, nome: m.nome + ' (copia)', piatti: [...m.piatti] }); rerender();
   });
   $$('[data-edpiatto]', el).forEach(b => b.onclick = () => editPiatto(byId(S.piatti, b.dataset.edpiatto)));
 }
@@ -920,6 +922,40 @@ function editPiatto(d) {
   });
 }
 
+/* ---------- RICETTARIO WORDPRESS ---------- */
+// Importa (o aggiorna) piatti e menu dal plugin WordPress "Ricettario SS17": GET /wp-json/ricettario/v1/export/agenda
+async function importRicettario() {
+  const base = (S.settings.wpUrl || '').trim().replace(/\/+$/, '');
+  if (!base || !S.settings.wpKey) { toast('Inserisci indirizzo e chiave del Ricettario in Impostazioni'); location.hash = 'impostazioni'; return; }
+  let data;
+  try {
+    const r = await fetch(`${base}/wp-json/ricettario/v1/export/agenda?key=${encodeURIComponent(S.settings.wpKey)}`);
+    if (r.status === 401 || r.status === 403) throw new Error('chiave API non valida');
+    if (!r.ok) throw new Error('errore ' + r.status);
+    data = await r.json();
+  } catch (e) { toast('⚠️ Ricettario non raggiungibile: ' + (e.message || e)); return; }
+  const idByWp = {};
+  let nuovi = 0, agg = 0;
+  for (const d of data.piatti || []) {
+    const campi = {
+      nome: d.nome, portata: PORTATA_LABEL[d.portata] ? d.portata : 'antipasto', prezzo: num(d.prezzo),
+      allergeni: (d.allergeni || []).filter(a => ALLERGENI.includes(a)), tag: d.tag || [], descrizione: d.descrizione || '',
+      tracce: d.tracce || [], costo: d.costo, foodCost: d.foodCost, kcal: d.kcal, wpId: d.wpId,
+    };
+    let p = S.piatti.find(x => x.wpId === d.wpId);
+    if (p) { Object.assign(p, campi); agg++; } else { p = { id: uid(), ...campi }; S.piatti.push(p); nuovi++; }
+    idByWp[d.wpId] = p.id;
+  }
+  for (const m of data.menu || []) {
+    const campi = { nome: m.nome, descrizione: m.descrizione || '', prezzoPersona: num(m.prezzoPersona), prezzoBambini: num(m.prezzoBambini),
+      piatti: (m.piatti || []).map(w => idByWp[w]).filter(Boolean), wpId: m.wpId };
+    const ex = S.menu.find(x => x.wpId === m.wpId);
+    if (ex) Object.assign(ex, campi); else S.menu.push({ id: uid(), ...campi });
+  }
+  rerender();
+  toast(`Ricettario: ${nuovi} piatti nuovi, ${agg} aggiornati, ${(data.menu || []).length} menu`);
+}
+
 /* ---------- SERVIZI ---------- */
 function renderServizi(el) {
   el.innerHTML = `
@@ -1000,8 +1036,17 @@ function renderImpostazioni(el) {
       <p class="small muted" style="margin:0">Importa gli eventi del calendario Google che usavate per le prenotazioni (file .ics o .zip esportato da Google). Gli eventi già importati vengono riconosciuti e non si duplicano.</p>
       ${CLOUD ? '' : '<p class="small" style="margin:8px 0 0">🔄 <b>Sincronizzazione automatica</b> (nuove prenotazioni e modifiche da Google ogni 5 minuti): disponibile dopo aver collegato il database condiviso — vedi README.</p>'}
     </div>
+    <div class="card" style="margin-top:16px">
+      <div class="card-head"><h3>🍳 Ricettario WordPress</h3><button class="btn sm primary" id="wpImpSet">Importa piatti e menu</button></div>
+      <div class="form-grid">
+        <label class="field span-2">Indirizzo del sito WordPress<input data-set="wpUrl" placeholder="https://www.agriturismostatale17.it" value="${esc(st.wpUrl || '')}"></label>
+        <label class="field span-2">Chiave API<input data-set="wpKey" type="password" autocomplete="off" value="${esc(st.wpKey || '')}"></label>
+      </div>
+      <p class="small muted" style="margin:6px 0 0">Con il plugin <b>Ricettario SS17</b> installato in WordPress, i piatti arrivano con allergeni calcolati dalle ricette, tag vegetariano/vegano, costo porzione e food cost. La chiave si trova in WordPress → Ricettario → Impostazioni. I piatti importati si aggiornano a ogni importazione; quelli creati a mano nell'Agenda non vengono toccati.</p>
+    </div>
     ${CLOUD ? '<div class="grid cols-2" style="margin-top:16px" id="cloudCards"></div>' : ''}`;
   $('#gcalImp').onclick = () => openGcalImport();
+  $('#wpImpSet').onclick = importRicettario;
   if (CLOUD) renderCloudSettings($('#cloudCards', el));
   $$('[data-set]', el).forEach(i => i.onchange = () => {
     st[i.dataset.set] = i.type === 'number' ? num(i.value) : i.value; save(); $('#brandName').textContent = st.nome; toast('Salvato');

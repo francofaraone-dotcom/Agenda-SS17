@@ -1,0 +1,29 @@
+.rss17-portal{--rss17-accent:#7a5c2e;--rss17-warn:#b3261e;--rss17-ok:#2e7d32;max-width:860px;margin:0 auto}
+.rss17-menu-head h2{margin-bottom:.2em}
+.rss17-price{font-weight:600;white-space:nowrap;color:var(--rss17-accent)}
+.rss17-price.big{font-size:1.15em}
+.rss17-course{margin:1.6em 0 .6em;padding-bottom:.3em;border-bottom:2px solid var(--rss17-accent);font-size:1.15em}
+.rss17-dish{display:flex;gap:14px;padding:12px 0;border-bottom:1px solid rgba(0,0,0,.08)}
+.rss17-dish img{width:96px;height:96px;object-fit:cover;border-radius:8px;flex:none}
+.rss17-dish-body{flex:1;min-width:0}
+.rss17-dish-head{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.rss17-dish h4{margin:0;font-size:1.05em}
+.rss17-dish p{margin:.3em 0;font-size:.95em;opacity:.85}
+.rss17-tags{display:flex;flex-wrap:wrap;gap:5px;margin:.4em 0}
+.rss17-tags span{font-size:.75em;padding:2px 8px;border-radius:99px;line-height:1.6}
+.rss17-al{background:#fdecea;color:var(--rss17-warn)}
+.rss17-tr{background:#fff4e5;color:#8a5300}
+.rss17-veg{background:#e8f5e9;color:var(--rss17-ok)}
+.rss17-more summary,.rss17-filter summary{cursor:pointer;font-size:.9em;color:var(--rss17-accent)}
+.rss17-filter{background:rgba(0,0,0,.03);padding:10px 14px;border-radius:10px;margin:1em 0}
+.rss17-chips{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:.9em}
+.rss17-note{font-size:.8em;opacity:.7}
+.rss17-nutri{border-collapse:collapse;font-size:.85em;margin:.5em 0;width:100%;max-width:460px}
+.rss17-nutri th,.rss17-nutri td{border-bottom:1px solid rgba(0,0,0,.1);padding:3px 6px;text-align:left}
+.rss17-nutri .rss17-sub td:first-child{padding-left:18px;font-style:italic}
+.rss17-matrix-wrap{overflow-x:auto}
+.rss17-matrix{border-collapse:collapse;font-size:.85em}
+.rss17-matrix th,.rss17-matrix td{border:1px solid rgba(0,0,0,.15);padding:4px 6px;text-align:center}
+.rss17-matrix td:first-child{text-align:left;white-space:nowrap}
+.rss17-matrix thead th span{writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap}
+[hidden]{display:none!important}
